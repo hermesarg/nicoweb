@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen Montador UTN — 60 preguntas</title>
+<style>
+:root {
+  --bg:#f4f5f7; --card:#fff; --text:#16181d; --muted:#646b75;
+  --border:#d9dde3; --accent:#1f5f99; --ok:#167b3f; --bad:#b3261e;
+  --soft:#eef4fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+header{background:#111820;color:#fff;padding:28px 18px}
+.wrap{max-width:920px;margin:auto}
+h1{margin:0 0 8px;font-size:clamp(1.55rem,4vw,2.35rem)}
+header p{margin:6px 0;color:#d7dde5}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{background:#253242;padding:6px 10px;border-radius:999px;font-size:.9rem}
+main{padding:18px}
+.intro,.module,.results{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 auto 18px;box-shadow:0 2px 9px rgba(0,0,0,.04)}
+.intro strong{color:#0c4674}
+.name-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+input[type=text]{padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:1rem;min-width:250px}
+.module h2{margin:0 -18px 16px;padding:14px 18px;background:var(--soft);border-bottom:1px solid #d8e4ef;font-size:1.18rem}
+.question{padding:16px 0;border-bottom:1px solid #e8eaee}
+.question:last-child{border-bottom:0}
+.qtitle{font-weight:700;margin-bottom:12px}
+.option{display:block;border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin:8px 0;cursor:pointer;background:#fff;transition:.12s}
+.option:hover{border-color:#9fb4c8;background:#fafcff}
+.option input{margin-right:8px}
+.question.correct{background:#f3fbf6;border-radius:10px;padding-left:10px;padding-right:10px}
+.question.wrong{background:#fff5f4;border-radius:10px;padding-left:10px;padding-right:10px}
+.feedback{display:none;margin-top:10px;padding:11px;border-radius:9px;background:#f5f6f8;font-size:.95rem}
+.question.correct .feedback,.question.wrong .feedback{display:block}
+.correct-answer{color:var(--ok);font-weight:700}
+.your-wrong{color:var(--bad);font-weight:700}
+.actions{position:sticky;bottom:0;background:rgba(244,245,247,.96);backdrop-filter:blur(8px);padding:12px 0 16px;border-top:1px solid #ddd;z-index:10}
+.action-inner{max-width:920px;margin:auto;padding:0 18px;display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:1rem;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:#e7eaf0;color:#222}
+.results{display:none}
+.results.show{display:block}
+.score-big{font-size:2rem;font-weight:800;margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:16px 0}
+.mscore{border:1px solid var(--border);border-radius:10px;padding:12px}
+.review-item{border-top:1px solid var(--border);padding:12px 0}
+.progress{height:9px;background:#e3e6ea;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress>div{height:100%;background:#5f91bd;width:0}
+.small{font-size:.9rem;color:var(--muted)}
+@media(max-width:600px){
+ main{padding:10px} .intro,.module,.results{border-radius:10px;padding:14px}
+ .module h2{margin:0 -14px 14px;padding:12px 14px}
+ .option{padding:11px 9px}
+ .action-inner{padding:0 10px}
+ button{flex:1}
+}
+@media print{.actions{display:none} body{background:#fff} .intro,.module,.results{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Examen Montador de Líneas y Subestaciones MT/BT</h1>
+    <p>Práctica UTN — 6 módulos · 60 preguntas · una sola respuesta correcta.</p>
+    <div class="meta">
+      <span class="pill">10 preguntas por módulo</span>
+      <span class="pill">Autocorregible</span>
+      <span class="pill">Resultado por módulo</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p><strong>Modalidad:</strong> las opciones son deliberadamente parecidas y algunas son “casi correctas”. Elegí la que responda exactamente lo preguntado.</p>
+    <p class="small">Este simulador no envía ni guarda respuestas: la corrección ocurre en el dispositivo de quien lo completa. Al final muestra puntaje total, puntaje por módulo y explicación de los errores.</p>
+    <div class="name-row">
+      <label for="student"><strong>Nombre (opcional):</strong></label>
+      <input id="student" type="text" placeholder="Nombre / apodo">
+    </div>
+    <div class="progress" aria-label="progreso"><div id="progressBar"></div></div>
+    <p id="progressText" class="small">0 de 60 respondidas</p>
+  </section>
+
+  <div id="quiz"></div>
+
+  <section id="results" class="results">
+    <h2>Resultado</h2>
+    <div id="scoreBig" class="score-big"></div>
+    <div id="scoreNote"></div>
+    <div id="moduleScores" class="grid"></div>
+    <h3>Revisión de errores</h3>
+    <div id="review"></div>
+  </section>
+</main>
+
+<div class="actions">
+  <div class="action-inner">
+    <button class="primary" id="submitBtn">Corregir examen</button>
+    <button class="secondary" id="copyBtn" style="display:none">Copiar resultado</button>
+    <button class="secondary" id="resetBtn">Reiniciar</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "module": "Módulo I — Conceptos generales de montaje", "q": "Durante una maniobra, una tarjeta indica “NO OPERAR” pero el aparato no está físicamente bloqueado. Según el manual, ¿qué interpretación es la más correcta?", "options": ["La tarjeta equivale al bloqueo si está firmada por el responsable.", "La señalización advierte, pero no sustituye un bloqueo que impida o dificulte la maniobra.", "El bloqueo sólo es necesario cuando el equipo está energizado.", "Una tarjeta es suficiente siempre que haya un señalero presente."], "correct": 1, "explanation": "La señalización comunica el peligro o la condición del equipo; el bloqueo controla físicamente la posibilidad de maniobra. No son equivalentes."}, {"id": 2, "module": "Módulo I — Conceptos generales de montaje", "q": "En una lingada simétrica de dos ramales, manteniendo el mismo peso, los ramales se abren más respecto de la vertical. ¿Qué sucede con la tracción en cada ramal?", "options": ["Disminuye porque la carga se reparte en dos ramales.", "Permanece igual mientras el peso total no cambie.", "Aumenta porque cada ramal aporta menos componente vertical por unidad de tracción.", "Sólo cambia si uno de los ramales es más largo que el otro."], "correct": 2, "explanation": "Al aumentar el ángulo respecto de la vertical, aumenta la tracción necesaria en cada ramal para sostener la misma carga."}, {"id": 3, "module": "Módulo I — Conceptos generales de montaje", "q": "Una eslinga, un grillete y un punto de izaje forman un sistema. ¿Qué criterio limita la capacidad segura del conjunto?", "options": ["La suma de las capacidades nominales de todos los componentes.", "La capacidad del componente más débil en la configuración real de uso.", "La capacidad de la eslinga, porque es el elemento flexible.", "La capacidad del gancho, siempre que tenga pestillo de seguridad."], "correct": 1, "explanation": "La capacidad del sistema queda limitada por el componente más débil y por la configuración real de uso."}, {"id": 4, "module": "Módulo I — Conceptos generales de montaje", "q": "En un típico constructivo aparece una tilla roscada con ojal. ¿Cuál es la interpretación más adecuada?", "options": ["Es un herraje de fijación o anclaje cuyo tipo, longitud, rosca y terminal deben coincidir con el típico.", "Es una morsa de retención y se selecciona únicamente por el diámetro del conductor.", "Es un aislador rígido y su función principal es separar eléctricamente la fase del apoyo.", "Es un elemento de puesta a tierra y se selecciona sólo por longitud."], "correct": 0, "explanation": "La tilla es un herraje de fijación/anclaje; su geometría y dimensiones deben respetar el típico."}, {"id": 5, "module": "Módulo I — Conceptos generales de montaje", "q": "Se dispone de un preformado que entra físicamente sobre el conductor, pero su código corresponde a otro diámetro y tipo de cable. ¿Qué criterio aplica?", "options": ["Puede usarse si se ajusta a mano sin juego visible.", "Puede recortarse hasta que coincida con el conductor real.", "No debe asumirse compatible: cada juego está diseñado para un diámetro, material y función determinados.", "Puede usarse sólo en suspensión, pero no en retención."], "correct": 2, "explanation": "Los preformados se seleccionan por código, rango de diámetro, tipo de conductor y función; no se improvisan."}, {"id": 6, "module": "Módulo I — Conceptos generales de montaje", "q": "Al leer un típico constructivo, una estructura parece simétrica. ¿Por qué no conviene “espejarla” automáticamente en obra?", "options": ["Porque la orientación puede afectar faseado, equipos, riendas y distancias eléctricas.", "Porque todo típico sólo puede montarse mirando al norte.", "Porque una estructura espejada siempre cambia de 13,2 kV a 33 kV.", "Porque las crucetas sólo trabajan mecánicamente en un sentido."], "correct": 0, "explanation": "Un espejo geométrico puede alterar faseado, posición de equipos, riendas y distancias; hay que seguir referencias y notas."}, {"id": 7, "module": "Módulo I — Conceptos generales de montaje", "q": "Respecto de los códigos MN del material, ¿cuál afirmación es la más precisa?", "options": ["MN indica directamente el nivel de tensión del aislador.", "MN3a y MN14 son códigos normalizados; el manual asocia MN3a a sostén rígido de 13,2 kV y MN14 a 33 kV.", "MN11 y MN12 son siempre equivalentes entre sí sin importar la cantidad.", "Todo código MN corresponde a un aislador de suspensión."], "correct": 1, "explanation": "MN es una codificación de material normalizado. El manual vincula MN3a con sostén rígido 13,2 kV y MN14 con 33 kV."}, {"id": 8, "module": "Módulo I — Conceptos generales de montaje", "q": "En una línea se cuentan tres aisladores de cadena por fase. ¿Qué conclusión permite por sí sola esa observación?", "options": ["Confirma sin dudas que la línea es de 33 kV.", "Confirma sin dudas que la línea es de 13,2 kV.", "Es un indicio, pero debe cruzarse con tipo de aislador, estructura, distancias y documentación.", "Permite conocer la corriente nominal pero no la tensión."], "correct": 2, "explanation": "El número de aisladores orienta, pero el manual prohíbe tomarlo como única confirmación del nivel de tensión."}, {"id": 9, "module": "Módulo I — Conceptos generales de montaje", "q": "Un poste de madera está tratado con CCA o creosota. ¿Qué se puede afirmar correctamente?", "options": ["El tratamiento garantiza que el poste conserva su resistencia mecánica original.", "El tratamiento preserva contra deterioro biológico, pero no sustituye la inspección de integridad estructural.", "El tratamiento elimina la necesidad de revisar fisuras y pérdida de sección.", "El tratamiento permite disponer la madera como residuo común al final de su vida útil."], "correct": 1, "explanation": "CCA y creosota son preservantes; un poste tratado puede estar mecánicamente degradado y requiere inspección y gestión adecuada."}, {"id": 10, "module": "Módulo I — Conceptos generales de montaje", "q": "Se encuentra un herraje usado sin identificación cuando esa identificación es obligatoria para conocer su capacidad. ¿Qué corresponde conceptualmente?", "options": ["Asignarle la capacidad del herraje nuevo más parecido.", "Usarlo al 50 % de la carga nominal estimada.", "No asumir su capacidad y gestionarlo según procedimiento para identificación, ensayo, reclasificación o rechazo.", "Reutilizarlo únicamente en estructuras de suspensión."], "correct": 2, "explanation": "Sin trazabilidad obligatoria no debe asumirse capacidad; la reclasificación requiere criterio técnico y procedimiento."}, {"id": 11, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "¿Cuál distingue mejor replanteo de piqueteado?", "options": ["Replanteo es excavar; piqueteado es compactar el relleno.", "Replanteo traslada el proyecto al terreno y el piquete materializa la posición prevista del apoyo.", "Replanteo se usa sólo en BT y piqueteado sólo en MT.", "Son dos nombres para la misma operación de tensado."], "correct": 1, "explanation": "El replanteo lleva el proyecto al campo; el piquete marca físicamente la posición prevista del apoyo."}, {"id": 12, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "Durante la obra se propone mover un poste varios metros porque interfiere con el acceso de una máquina. ¿Cuál es el principal problema técnico?", "options": ["Ninguno si el vano total de la línea no cambia más de 10 %.", "Moverlo puede modificar vanos, ángulos, esfuerzos, cruces, alturas y permisos, por lo que debe revisarse el proyecto.", "Sólo cambia la longitud de conductor necesaria.", "El único efecto es estético mientras se conserve la misma cruceta."], "correct": 1, "explanation": "La posición del apoyo forma parte del diseño mecánico, eléctrico y de interferencias; no se desplaza de forma arbitraria."}, {"id": 13, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "Una hidrogrúa trabaja lejos de una línea energizada, pero su pluma y la carga pueden oscilar hacia ella. ¿Cómo debe evaluarse el riesgo?", "options": ["Sólo por la posición inicial del operador.", "Por toda la geometría y trayectoria posible de pluma, carga, poste, herramientas y personas.", "Únicamente por la distancia entre las ruedas del camión y la línea.", "El riesgo eléctrico desaparece si la carga no es metálica."], "correct": 1, "explanation": "La línea de fuego y la proximidad se evalúan considerando todos los movimientos posibles del equipo y de la carga."}, {"id": 14, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "Para decidir la profundidad de empotramiento de un poste, ¿qué criterio es más correcto según el manual?", "options": ["Aplicar siempre 10 % de la longitud del poste más 0,60 m, sin excepciones.", "Usar el valor del plano/típico; referencias prácticas no sustituyen suelo, clase, esfuerzos y proyecto.", "Elegir la profundidad que permita montar la cruceta desde el suelo.", "Usar la misma profundidad para todos los postes de una misma línea."], "correct": 1, "explanation": "El manual menciona una referencia práctica, pero aclara que el típico/proyecto manda y que no es una regla universal."}, {"id": 15, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "Una estructura recibe conductores desde ambos lados, pero la línea cambia de dirección en ese apoyo. ¿Qué característica mecánica la diferencia de una suspensión recta?", "options": ["No recibe tiro longitudinal porque los conductores están suspendidos.", "Los tiros generan una resultante que tiende a llevar el apoyo hacia el interior de la curva.", "El único esfuerzo adicional es vertical por el peso de aisladores.", "Siempre se comporta igual que una terminal."], "correct": 1, "explanation": "En una angular, los tiros no están alineados y generan una resultante hacia el interior del ángulo."}, {"id": 16, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "Se tiende el mismo conductor en un vano dado. Si aumenta su temperatura, ¿qué comportamiento general espera el manual?", "options": ["Menor flecha y mayor tensión mecánica.", "Mayor flecha y menor tensión mecánica.", "Mayor flecha y mayor tensión mecánica necesariamente.", "La temperatura no influye si la sección del conductor no cambia."], "correct": 1, "explanation": "Con más temperatura el conductor se alarga, cuelga más y normalmente disminuye su tensión mecánica."}, {"id": 17, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "¿Por qué es incorrecto usar la distancia mínima de proximidad de un operario como si fuera la altura libre constructiva de una línea sobre un camino?", "options": ["Porque la altura libre siempre es menor que la distancia de seguridad.", "Porque son criterios distintos: una protege personas/herramientas y la otra define geometría de la línea respecto del entorno.", "Porque las distancias de seguridad sólo existen en BT.", "Porque la altura libre depende únicamente del largo del poste."], "correct": 1, "explanation": "El manual separa expresamente distancia de seguridad y altura libre constructiva; responden a problemas distintos."}, {"id": 18, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "En un desmontaje, se planea cortar un conductor que todavía está bajo tiro. ¿Cuál es el riesgo mecánico central?", "options": ["Que la corriente aumente por reducción de resistencia.", "Que cambie bruscamente el equilibrio de fuerzas y la estructura o el conductor se desplacen violentamente.", "Que la flecha pase automáticamente a cero sin afectar al apoyo.", "Que el conductor cambie su secuencia de fases."], "correct": 1, "explanation": "Al liberar un elemento cargado puede desaparecer uno de los esfuerzos que equilibraban la estructura; el movimiento puede ser brusco."}, {"id": 19, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "Una rienda está muy tensa pero orientada casi perpendicular al esfuerzo que intenta volcar el poste. ¿Qué conclusión es más correcta?", "options": ["La tensión elevada garantiza que trabaja correctamente.", "Puede aportar poca componente útil; la orientación debe oponerse al esfuerzo que se quiere controlar.", "Una rienda siempre se coloca del lado hacia donde tira el conductor.", "El anclaje sólo depende del diámetro de la rienda."], "correct": 1, "explanation": "La rienda debe trabajar contra el esfuerzo relevante; una mala orientación puede hacerla poco efectiva aunque esté tensa."}, {"id": 20, "module": "Módulo II — Montaje, desmontaje y reparaciones", "q": "Al reparar un conductor de aluminio que debe unirse a cobre, ¿qué criterio es más completo?", "options": ["Basta con que haya continuidad eléctrica en el momento del montaje.", "Debe restituirse continuidad eléctrica y capacidad mecánica, usando una transición compatible que controle corrosión galvánica.", "Conviene usar cualquier conector de cobre sobredimensionado.", "El empalme puede ser mecánicamente débil si la resistencia eléctrica es baja."], "correct": 1, "explanation": "Un empalme debe cumplir eléctrica y mecánicamente; en Al/Cu además debe evitarse una unión improvisada que favorezca corrosión galvánica."}, {"id": 21, "module": "Módulo III — Instalaciones eléctricas", "q": "Un conductor de MT posee una cubierta protectora. ¿Cuál es la interpretación correcta según el manual?", "options": ["Toda cubierta protectora lo convierte en cable plenamente aislado y seguro para contacto humano.", "Puede mejorar el comportamiento frente a contactos accidentales, pero no debe asumirse automáticamente como aislamiento seguro para contacto.", "Un conductor protegido y uno preensamblado de BT son equivalentes.", "La cubierta sólo tiene función mecánica y nunca influye eléctricamente."], "correct": 1, "explanation": "El manual distingue conductor protegido de cable plenamente aislado; la cubierta no autoriza contacto humano."}, {"id": 22, "module": "Módulo III — Instalaciones eléctricas", "q": "¿Qué hace un transformador convencional de potencia en CA?", "options": ["Cambia tensión y corriente, transfiere potencia por inducción y mantiene normalmente la frecuencia.", "Convierte necesariamente CA en CC y reduce el nivel de tensión.", "Modifica la frecuencia para adaptar la carga.", "Genera potencia activa adicional en el secundario."], "correct": 0, "explanation": "El transformador transfiere potencia por inducción, cambia niveles de tensión/corriente y mantiene la frecuencia."}, {"id": 23, "module": "Módulo III — Instalaciones eléctricas", "q": "Una placa indica 630 kVA. ¿Qué representa ese valor?", "options": ["Energía nominal almacenada durante una hora.", "Potencia activa disponible independientemente del factor de potencia.", "Potencia aparente nominal del transformador.", "Potencia reactiva que debe suministrar un banco de capacitores."], "correct": 2, "explanation": "kVA es potencia aparente nominal, no energía kWh ni potencia activa kW."}, {"id": 24, "module": "Módulo III — Instalaciones eléctricas", "q": "Dos transformadores tienen igual potencia y relación de tensión, pero distinta impedancia porcentual. ¿Qué diferencia práctica puede asociarse a ese dato?", "options": ["Distinta frecuencia secundaria.", "Distinta caída interna y diferente corriente de cortocircuito disponible.", "Distinto número de fases de la red.", "Distinta energía química almacenada en el aceite."], "correct": 1, "explanation": "La impedancia porcentual influye en regulación/caída interna y limita la corriente de cortocircuito."}, {"id": 25, "module": "Módulo III — Instalaciones eléctricas", "q": "¿Cuál es la función principal de un seccionador común?", "options": ["Detectar fallas y abrir automáticamente.", "Seccionar o aislar una parte de la instalación según su diseño.", "Compensar potencia reactiva inductiva.", "Medir corriente para el relé de protección."], "correct": 1, "explanation": "El seccionador se asocia a aislamiento/seccionamiento; no debe asumirse capacidad de corte de falla."}, {"id": 26, "module": "Módulo III — Instalaciones eléctricas", "q": "¿Qué diferencia principal existe entre un interruptor de MT y un seccionador común?", "options": ["El interruptor puede interrumpir corriente dentro de su capacidad; el seccionador se orienta al aislamiento.", "El seccionador posee siempre mayor poder de corte por tener cuchillas visibles.", "El interruptor sólo funciona en BT.", "El seccionador decide el disparo y el interruptor sólo señaliza."], "correct": 0, "explanation": "El interruptor está diseñado para establecer/interrumpir corriente; el seccionador común para aislar."}, {"id": 27, "module": "Módulo III — Instalaciones eléctricas", "q": "Una falla aérea transitoria hace actuar un reconectador. ¿Qué característica lo distingue?", "options": ["Se funde y debe reemplazarse.", "Puede abrir y ejecutar intentos de recierre programados para verificar si la falla desapareció.", "Deriva la sobretensión a tierra sin abrir el circuito.", "Únicamente proporciona corte visible manual."], "correct": 1, "explanation": "El reconectador agrega automatismo de apertura y recierre, especialmente útil frente a fallas transitorias."}, {"id": 28, "module": "Módulo III — Instalaciones eléctricas", "q": "Ante una sobretensión transitoria, ¿qué función cumple el descargador?", "options": ["Aumenta la impedancia del transformador para limitar el cortocircuito.", "Limita la sobretensión y conduce el impulso hacia tierra cuando supera su característica.", "Abre el circuito por fusión de un elemento calibrado.", "Reduce la frecuencia del impulso hasta 50 Hz."], "correct": 1, "explanation": "El descargador limita sobretensiones y deriva el impulso a tierra; su eficacia depende de la conexión a PAT."}, {"id": 29, "module": "Módulo III — Instalaciones eléctricas", "q": "Un banco de capacitores se instala junto a cargas predominantemente inductivas. ¿Cuál es su función principal?", "options": ["Aportar potencia reactiva capacitiva para compensar parte de la reactiva inductiva.", "Aumentar directamente la potencia activa nominal de los motores.", "Convertir potencia reactiva en energía activa almacenada.", "Reemplazar al transformador en la regulación de tensión."], "correct": 0, "explanation": "El banco aporta reactiva capacitiva, mejorando factor de potencia y pudiendo apoyar el nivel de tensión."}, {"id": 30, "module": "Módulo III — Instalaciones eléctricas", "q": "Se reemplaza un fusible por otro de calibre muy superior sólo para evitar que actúe. ¿Cuál es el riesgo conceptual?", "options": ["Cambiar la frecuencia de la red.", "Perder coordinación y dejar conductores/equipos expuestos a esfuerzos que debía despejar la protección.", "Reducir automáticamente la potencia nominal del transformador.", "Convertir el fusible en un reconectador."], "correct": 1, "explanation": "El fusible se coordina por su curva tiempo-corriente; sobredimensionarlo arbitrariamente puede trasladar la falla."}, {"id": 31, "module": "Módulo IV — Electricidad e instrumentos", "q": "Con una fuente de tensión constante, la resistencia de una carga aumenta. Según la Ley de Ohm, ¿qué ocurre con la corriente?", "options": ["Aumenta en la misma proporción.", "Disminuye.", "Permanece igual porque la tensión no cambió.", "Se vuelve independiente de la resistencia."], "correct": 1, "explanation": "Con V constante, I = V/R; al aumentar R, disminuye I."}, {"id": 32, "module": "Módulo IV — Electricidad e instrumentos", "q": "Dos conductores tienen igual material y longitud, pero uno posee mayor sección. ¿Cuál tiene menor resistencia?", "options": ["El de mayor sección.", "El de menor sección.", "Ambos tienen la misma porque el material es igual.", "No puede saberse sin conocer la tensión de servicio."], "correct": 0, "explanation": "R = ρ·L/S: para igual material y longitud, mayor sección implica menor resistencia."}, {"id": 33, "module": "Módulo IV — Electricidad e instrumentos", "q": "Un equipo de 10 kW trabaja durante 3 horas a potencia constante. ¿Qué magnitud expresa 30 kWh?", "options": ["Potencia activa instantánea.", "Energía consumida durante ese intervalo.", "Potencia aparente nominal.", "Potencia reactiva inductiva."], "correct": 1, "explanation": "kWh es energía: potencia acumulada durante un tiempo."}, {"id": 34, "module": "Módulo IV — Electricidad e instrumentos", "q": "En un capacitor ideal sometido a una tensión sinusoidal, ¿cómo se relacionan corriente y tensión?", "options": ["La corriente se atrasa 90° respecto de la tensión.", "La corriente se adelanta 90° respecto de la tensión.", "Están siempre en fase.", "Están siempre en oposición de fase 180°."], "correct": 1, "explanation": "En el capacitor ideal, i = C·dv/dt; la corriente adelanta 90° a la tensión."}, {"id": 35, "module": "Módulo IV — Electricidad e instrumentos", "q": "En una bobina ideal sometida a régimen sinusoidal, ¿qué relación es correcta?", "options": ["La corriente adelanta 90° a la tensión.", "La corriente se atrasa 90° respecto de la tensión.", "Tensión y corriente están siempre en fase.", "La tensión se atrasa 180° respecto de la corriente."], "correct": 1, "explanation": "En la inductancia ideal, v = L·di/dt; la tensión adelanta 90° y la corriente queda atrasada."}, {"id": 36, "module": "Módulo IV — Electricidad e instrumentos", "q": "Según la clasificación reproducida en el material, ¿qué rango corresponde a MT?", "options": ["Más de 50 V y hasta 1 kV.", "Más de 1 kV y hasta 33 kV inclusive.", "Más de 33 kV y hasta 132 kV.", "Hasta 50 V."], "correct": 1, "explanation": "El material clasifica MT como más de 1 kV y hasta 33 kV inclusive."}, {"id": 37, "module": "Módulo IV — Electricidad e instrumentos", "q": "Se necesita comprender la secuencia de mando, contactos y automatismos de un interruptor. ¿Qué representación es la más adecuada?", "options": ["Plano topográfico.", "Esquema funcional.", "Plano unifilar únicamente.", "Plano de replanteo."], "correct": 1, "explanation": "El funcional prioriza la lógica de mando, secuencia y automatismos."}, {"id": 38, "module": "Módulo IV — Electricidad e instrumentos", "q": "Un detector preparado para un rango alto no indica tensión al acercarlo a un punto de tensión mucho menor. ¿Qué conclusión es válida?", "options": ["El punto está necesariamente a 0 V.", "La PAT está correctamente conectada.", "No alcanza para afirmar ausencia: debe verificarse rango y funcionamiento del detector.", "El circuito está necesariamente abierto aguas arriba."], "correct": 2, "explanation": "Los detectores tienen umbrales y deben ser aptos para el nivel; una no indicación fuera de rango no prueba 0 V."}, {"id": 39, "module": "Módulo IV — Electricidad e instrumentos", "q": "¿Cuál asociación de instrumentos es correcta?", "options": ["Telurímetro: aislamiento; megóhmetro: secuencia de fases.", "Telurímetro: PAT/resistividad; megóhmetro: resistencia de aislamiento.", "Pinza amperométrica: resistencia de PAT; telurímetro: corriente de fase.", "Megóhmetro: potencia activa; secuencímetro: aislamiento."], "correct": 1, "explanation": "El telurímetro mide PAT/terreno; el megóhmetro mide resistencia de aislamiento."}, {"id": 40, "module": "Módulo IV — Electricidad e instrumentos", "q": "Para medir la corriente de una fase con una pinza amperométrica común, ¿qué debe abrazarse?", "options": ["Fase y neutro juntos para sumar sus campos.", "Un solo conductor correspondiente a la corriente que se quiere medir.", "Todas las fases simultáneamente para obtener la corriente promedio.", "El cable de puesta a tierra, siempre."], "correct": 1, "explanation": "La pinza mide el campo magnético alrededor del conductor; abrazar ida y retorno puede cancelar campos."}, {"id": 41, "module": "Módulo V — Seguridad general y ambiente", "q": "¿Cómo define el manual el papel del EPP dentro de la prevención?", "options": ["Es la primera medida y vuelve segura cualquier tarea.", "Es la última barrera personal y no corrige por sí solo una tarea insegura.", "Reemplaza controles de ingeniería cuando es dieléctrico.", "Elimina la necesidad de APR si está certificado."], "correct": 1, "explanation": "El EPP es una barrera final; debe integrarse con controles previos y no convierte una tarea insegura en segura."}, {"id": 42, "module": "Módulo V — Seguridad general y ambiente", "q": "Según la tabla del material, ¿cuál es la máxima tensión de uso en CA para un guante clase 00?", "options": ["500 V.", "1000 V.", "7500 V.", "13.200 V."], "correct": 0, "explanation": "El material 0773 reproducido en el manual indica 500 V CA para clase 00."}, {"id": 43, "module": "Módulo V — Seguridad general y ambiente", "q": "En MT, el protector de cuero/gamuza colocado sobre el guante dieléctrico cumple principalmente qué función?", "options": ["Aumentar por sí solo la clase eléctrica del guante.", "Proteger al dieléctrico frente a cortes y abrasión; debe ser compatible y más corto.", "Conectar el guante a tierra para descargarlo.", "Reemplazar la inspección y el ensayo dieléctrico."], "correct": 1, "explanation": "El protector mecánico cuida al guante dieléctrico de daño físico; no cambia su clase ni sustituye controles."}, {"id": 44, "module": "Módulo V — Seguridad general y ambiente", "q": "Un casco recibió un impacto importante pero no presenta una grieta visible. ¿Qué criterio da el material?", "options": ["Puede seguir usándose si la suspensión está intacta.", "Debe retirarse según el criterio/procedimiento aplicable, porque el daño no siempre es visible.", "Debe pintarse para identificar que ya fue inspeccionado.", "Puede usarse sólo en tareas sin tensión."], "correct": 1, "explanation": "El manual indica que un casco que recibió un impacto importante no se acomoda y sigue; se retira según procedimiento."}, {"id": 45, "module": "Módulo V — Seguridad general y ambiente", "q": "En un trabajo en altura se diseñó correctamente el sistema anticaídas, pero no se planificó cómo bajar a una persona suspendida. ¿Qué falta?", "options": ["Nada: detener la caída completa el control.", "Un plan de rescate y descenso compatible con el trabajo.", "Solamente una segunda línea de vida más larga.", "Un permiso eléctrico, aunque no exista riesgo eléctrico."], "correct": 1, "explanation": "La protección en altura incluye rescate; detener una caída no resuelve la situación de una persona suspendida."}, {"id": 46, "module": "Módulo V — Seguridad general y ambiente", "q": "¿Cuál diferencia funcional entre termomagnética y diferencial es correcta?", "options": ["La termomagnética detecta fugas y el diferencial sobrecarga.", "La termomagnética protege principalmente ante sobrecarga/cortocircuito; el diferencial detecta desequilibrio o fuga.", "Ambos dispositivos miden exactamente la misma condición.", "El diferencial reemplaza siempre a la puesta a tierra."], "correct": 1, "explanation": "Son protecciones complementarias: sobrecorriente/cortocircuito frente a fuga/desequilibrio."}, {"id": 47, "module": "Módulo V — Seguridad general y ambiente", "q": "Se inició una tarea con APR aprobado, pero cambian el equipo de izaje y la interferencia con otra cuadrilla. ¿Qué corresponde?", "options": ["Continuar porque el APR ya está firmado.", "Revisar el análisis y los controles antes de continuar.", "Agregar sólo una observación al finalizar la tarea.", "Cambiar únicamente el EPP y mantener el APR original."], "correct": 1, "explanation": "El APR debe revisarse si cambian tarea, condiciones, interferencias, equipos o personal clave."}, {"id": 48, "module": "Módulo V — Seguridad general y ambiente", "q": "Una persona permanece en contacto con una fuente eléctrica. ¿Cuál es la prioridad del rescatista?", "options": ["Tomarla rápidamente de la ropa y retirarla.", "Evitar convertirse en segunda víctima y eliminar/aislar el peligro de forma segura antes del contacto directo.", "Aplicar RCP mientras continúa la energización.", "Arrojar agua sobre la zona para enfriar las quemaduras."], "correct": 1, "explanation": "Primero debe controlarse la fuente de energía de forma segura; tocar a la víctima energizada puede convertir al rescatista en otra víctima."}, {"id": 49, "module": "Módulo V — Seguridad general y ambiente", "q": "¿Qué describe mejor el manejo defensivo en un yacimiento?", "options": ["Mantener siempre la velocidad máxima permitida para reducir tiempo de exposición.", "Anticipar errores propios y ajenos y adaptar velocidad/distancia a visibilidad, camino, carga y condiciones.", "Usar balizas en todo momento, independientemente de la tarea.", "Conducir únicamente siguiendo al vehículo delantero."], "correct": 1, "explanation": "El manejo defensivo se basa en anticipación y adaptación a las condiciones reales."}, {"id": 50, "module": "Módulo V — Seguridad general y ambiente", "q": "¿Cómo deben considerarse residuos como madera tratada, aceites o componentes eléctricos retirados?", "options": ["Como residuos domiciliarios si están secos.", "Según el sistema de gestión aplicable; no se asumen equivalentes a residuo común.", "Se queman en obra para reducir volumen.", "Se entierran en la excavación del poste si no están contaminados visiblemente."], "correct": 1, "explanation": "El manual exige segregación y gestión según el tipo de residuo; madera tratada, aceites y componentes eléctricos requieren evaluación."}, {"id": 51, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "¿Cuál diferencia entre peligro y riesgo reproduce el manual?", "options": ["Peligro es la probabilidad; riesgo es sólo la severidad.", "Peligro es una fuente/situación con potencial de daño; riesgo combina probabilidad y severidad.", "Son sinónimos y se usan indistintamente.", "Riesgo es únicamente la energía disponible en el circuito."], "correct": 1, "explanation": "El manual usa la distinción de ISO 45001: peligro = potencial de daño; riesgo = combinación de probabilidad y severidad."}, {"id": 52, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "Una persona toca una carcasa metálica que normalmente no tiene tensión, pero quedó energizada por una falla de aislación. ¿Qué tipo de contacto es?", "options": ["Contacto directo.", "Contacto indirecto.", "Tensión de paso.", "Trabajo a potencial."], "correct": 1, "explanation": "El contacto indirecto ocurre sobre una masa normalmente no energizada que queda con tensión por una falla."}, {"id": 53, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "Durante una falla a tierra, una persona toca una estructura metálica y está parada sobre el suelo. ¿Qué describe la tensión de contacto?", "options": ["La diferencia de potencial entre sus dos pies.", "La diferencia entre la estructura tocada y el suelo en el punto donde está parada.", "La tensión entre dos fases de la instalación.", "La tensión nominal fase-neutro del transformador."], "correct": 1, "explanation": "La tensión de contacto es la diferencia entre la masa/estructura tocada y el suelo local bajo la persona."}, {"id": 54, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "Una instalación posee una buena PAT, pero una falla queda presente durante demasiado tiempo. ¿Qué principio destaca el manual?", "options": ["La PAT por sí sola garantiza protección suficiente.", "También es necesario que la protección detecte y corte la falla con rapidez.", "La PAT elimina toda corriente que pueda atravesar el cuerpo.", "El tiempo de despeje sólo importa en BT."], "correct": 1, "explanation": "El manual combina control de corriente con reducción del tiempo de exposición; PAT y corte rápido son complementarios."}, {"id": 55, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "Según la tabla general reproducida del Decreto 351/79, ¿qué distancia mínima se indica para proximidad a partes no aisladas energizadas de más de 1 kV y hasta 33 kV?", "options": ["0,60 m en todos los casos.", "0,80 m como valor general, con la excepción específica indicada por la norma.", "0,90 m.", "1,50 m."], "correct": 1, "explanation": "El material reproduce 0,80 m como distancia general para >1 kV hasta 33 kV, con una excepción específica bajo condiciones determinadas."}, {"id": 56, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "Si el examen pregunta las cinco reglas de oro “según el temario UTN actualizado”, ¿qué orden corresponde al material?", "options": ["Apertura visible → bloqueo → señalización → verificación de ausencia → PAT/cortocircuito.", "Apertura visible → PAT → bloqueo → señalización → verificación.", "Bloqueo → apertura visible → verificación → PAT → señalización.", "Señalización → apertura visible → PAT → verificación → bloqueo."], "correct": 0, "explanation": "El manual indica que para rendir se memorice el orden textual del temario UTN actualizado."}, {"id": 57, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "Un aparato quedó bloqueado en posición abierta. ¿Eso, por sí solo, autoriza a trabajar sobre la instalación?", "options": ["Sí, porque el bloqueo garantiza ausencia de tensión.", "No; el bloqueo es una etapa y la instalación debe quedar consignada y verificarse la condición de trabajo.", "Sí, siempre que la tarjeta tenga nombre del responsable.", "No, salvo que el equipo sea un seccionador visible."], "correct": 1, "explanation": "Bloquear impide maniobras intempestivas, pero no demuestra ausencia de todas las fuentes ni completa la consignación."}, {"id": 58, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "Para colocar una PAT temporaria según la secuencia desarrollada en el manual, ¿qué orden conceptual es correcto?", "options": ["Colocar primero mordazas de fase y después verificar ausencia de tensión.", "Verificar ausencia; conectar primero el equipo a tierra/jabalina y luego las fases según procedimiento.", "Conectar fases, energizar brevemente para probar y después conectar tierra.", "Colocar PAT antes de cualquier verificación porque ella misma demuestra cero voltios."], "correct": 1, "explanation": "Primero se verifica ausencia. Luego se conecta la PAT a tierra y después a las fases; el retiro se realiza en secuencia inversa según procedimiento."}, {"id": 59, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "¿Cuál descripción corresponde a un esquema TN-S según el material?", "options": ["Punto de alimentación a tierra y masas a una PAT independiente sin unión al neutro de fuente.", "Neutro de fuente a tierra y masas unidas al mismo punto mediante un PE separado del N.", "Partes activas aisladas de tierra y masas sin PAT.", "Neutro y protección siempre combinados en un único conductor PEN."], "correct": 1, "explanation": "En TN-S el neutro de la fuente está a tierra y las masas se conectan mediante PE separado del conductor N."}, {"id": 60, "module": "Módulo VI — Seguridad en trabajos eléctricos", "q": "En trabajo con tensión, ¿qué caracteriza al método a potencial?", "options": ["El operario se mantiene alejado usando exclusivamente pértigas.", "El operario se pone al potencial del conductor y se aísla de tierra y de otros potenciales.", "El operario toca la parte activa con guantes de BT sin otras medidas.", "Se desenergiza la instalación y luego se coloca PAT."], "correct": 1, "explanation": "En el método a potencial el trabajador queda equipotencial con el conductor y aislado de tierra/otros potenciales."}];
+
+const quiz = document.getElementById('quiz');
+const modules = [...new Set(QUESTIONS.map(q=>q.module))];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function render() {
+  quiz.innerHTML = '';
+  modules.forEach(module => {
+    const section = document.createElement('section');
+    section.className = 'module';
+    section.dataset.module = module;
+    const list = QUESTIONS.filter(q=>q.module===module);
+    section.innerHTML = `<h2>${esc(module)}</h2>` + list.map(q => `
+      <div class="question" id="q${q.id}">
+        <div class="qtitle">${q.id}. ${esc(q.q)}</div>
+        <div class="options">
+          ${q.options.map((o,idx)=>`
+            <label class="option">
+              <input type="radio" name="q${q.id}" value="${idx}">
+              <strong>${String.fromCharCode(65+idx)}.</strong> ${esc(o)}
+            </label>`).join('')}
+        </div>
+        <div class="feedback"></div>
+      </div>`).join('');
+    quiz.appendChild(section);
+  });
+}
+
+function answeredCount() {
+  return QUESTIONS.filter(q=>document.querySelector(`input[name="q${q.id}"]:checked`)).length;
+}
+function updateProgress() {
+  const n=answeredCount();
+  document.getElementById('progressBar').style.width = `${n/QUESTIONS.length*100}%`;
+  document.getElementById('progressText').textContent = `${n} de ${QUESTIONS.length} respondidas`;
+}
+document.addEventListener('change', e=>{ if(e.target.matches('input[type=radio]')) updateProgress(); });
+
+function grade() {
+  const missing = QUESTIONS.find(q=>!document.querySelector(`input[name="q${q.id}"]:checked`));
+  if(missing) {
+    alert(`Falta responder la pregunta ${missing.id}.`);
+    document.getElementById(`q${missing.id}`).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  let total=0;
+  const byModule={};
+  const errors=[];
+  modules.forEach(m=>byModule[m]={ok:0,total:0});
+  QUESTIONS.forEach(q=>{
+    const chosen=Number(document.querySelector(`input[name="q${q.id}"]:checked`).value);
+    const box=document.getElementById(`q${q.id}`);
+    const fb=box.querySelector('.feedback');
+    byModule[q.module].total++;
+    if(chosen===q.correct) {
+      total++; byModule[q.module].ok++;
+      box.classList.remove('wrong'); box.classList.add('correct');
+      fb.innerHTML=`<span class="correct-answer">Correcta.</span> ${esc(q.explanation)}`;
+    } else {
+      box.classList.remove('correct'); box.classList.add('wrong');
+      errors.push({...q,chosen});
+      fb.innerHTML=`<span class="your-wrong">Tu respuesta:</span> ${esc(q.options[chosen])}<br>
+                    <span class="correct-answer">Correcta:</span> ${esc(q.options[q.correct])}<br>
+                    ${esc(q.explanation)}`;
+    }
+  });
+
+  const pct=Math.round(total/QUESTIONS.length*100);
+  const name=document.getElementById('student').value.trim();
+  document.getElementById('scoreBig').textContent=`${name ? name+', ' : ''}${total} / ${QUESTIONS.length} — ${pct}%`;
+  const note = pct>=90 ? 'Dominio muy alto del temario.' : pct>=75 ? 'Buen nivel; revisá los errores antes de otra tanda.' : pct>=60 ? 'Base razonable, pero hay módulos para reforzar.' : 'Conviene repasar los módulos más bajos antes de repetir.';
+  document.getElementById('scoreNote').textContent=note;
+
+  document.getElementById('moduleScores').innerHTML = modules.map(m=>{
+    const s=byModule[m]; const p=Math.round(s.ok/s.total*100);
+    return `<div class="mscore"><strong>${esc(m)}</strong><br><span style="font-size:1.35rem;font-weight:800">${s.ok} / ${s.total}</span> — ${p}%</div>`;
+  }).join('');
+
+  document.getElementById('review').innerHTML = errors.length ? errors.map(e=>`
+    <div class="review-item">
+      <strong>Pregunta ${e.id} — ${esc(e.module)}</strong><br>
+      ${esc(e.q)}<br>
+      <span class="your-wrong">Marcaste:</span> ${esc(e.options[e.chosen])}<br>
+      <span class="correct-answer">Correcta:</span> ${esc(e.options[e.correct])}<br>
+      <span class="small">${esc(e.explanation)}</span>
+    </div>`).join('') : '<p><strong>60/60:</strong> no hubo respuestas incorrectas.</p>';
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('copyBtn').style.display='inline-block';
+  window.lastResult={total,pct,byModule,name};
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function copyResult() {
+  if(!window.lastResult) return;
+  const r=window.lastResult;
+  let txt=`Examen Montador UTN — ${r.total}/${QUESTIONS.length} (${r.pct}%)`;
+  if(r.name) txt=`${r.name} — `+txt;
+  txt+='\n';
+  modules.forEach(m=>{const s=r.byModule[m]; txt+=`${m}: ${s.ok}/${s.total}\n`; });
+  try { await navigator.clipboard.writeText(txt); alert('Resultado copiado.'); }
+  catch(e) { prompt('Copiá el resultado:',txt); }
+}
+
+function resetQuiz() {
+  if(!confirm('¿Reiniciar todas las respuestas?')) return;
+  document.querySelectorAll('input[type=radio]').forEach(x=>x.checked=false);
+  document.querySelectorAll('.question').forEach(x=>x.classList.remove('correct','wrong'));
+  document.querySelectorAll('.feedback').forEach(x=>x.innerHTML='');
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('copyBtn').style.display='none';
+  window.lastResult=null;
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('submitBtn').addEventListener('click',grade);
+document.getElementById('copyBtn').addEventListener('click',copyResult);
+document.getElementById('resetBtn').addEventListener('click',resetQuiz);
+render();
+updateProgress();
+</script>
+</body>
+</html>
